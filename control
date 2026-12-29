@@ -1,6 +1,6 @@
 Package: codes.wingchan.ve-enhanced
 Name: VE Enhanced
-Version: 2.3.4
+Version: 2.3.5
 Architecture: iphoneos-arm64
 Description: Enhanced notification logger with notification forwarding capabilities. Fork of Ve with added Bark integration.
 Maintainer: Wing CHAN
