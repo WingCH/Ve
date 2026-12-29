@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Only for on-device test executables. Never sign a package product with this. -->
+<plist version="1.0">
+<dict>
+    <key>platform-application</key>
+    <true/>
+    <key>com.apple.private.security.no-sandbox</key>
+    <true/>
+    <key>com.apple.private.security.storage.AppBundles</key>
+    <true/>
+    <key>com.apple.private.security.storage.AppDataContainers</key>
+    <true/>
+    <key>com.apple.private.security.container-required</key>
+    <false/>
+    <key>com.apple.security.iokit-user-client-class</key>
+    <array>
+        <string>AGXCommandQueue</string>
+        <string>AGXDevice</string>
+        <string>AGXDeviceUserClient</string>
+        <string>AGXSharedUserClient</string>
+        <string>AGXGLContext</string>
+        <string>AppleParavirtDeviceUserClient</string>
+        <string>IOAccelerator</string>
+        <string>IOAccelContext</string>
+        <string>IOAccelContext2</string>
+        <string>IOAccelDevice</string>
+        <string>IOAccelDevice2</string>
+        <string>IOAccelSharedUserClient</string>
+        <string>IOAccelSharedUserClient2</string>
+        <string>IOAccelSubmitter2</string>
+        <string>IOGPUDeviceUserClient</string>
+        <string>IOSurfaceRootUserClient</string>
+        <string>IOSurfaceAcceleratorClient</string>
+        <string>IOSurfaceAcceleratorParavirtClient</string>
+        <string>IOMobileFramebufferUserClient</string>
+        <string>AppleJPEGDriverUserClient</string>
+        <string>H11ANEInDirectPathClient</string>
+        <string>AppleVirtIONeuralEngineDeviceUserClient</string>
+        <string>IOHIDLibUserClient</string>
+        <string>IOHIDEventServiceFastPathUserClient</string>
+    </array>
+    <key>com.apple.security.exception.iokit-user-client-class</key>
+    <array>
+        <string>AGXCommandQueue</string>
+        <string>AGXDevice</string>
+        <string>AGXDeviceUserClient</string>
+        <string>AGXSharedUserClient</string>
+        <string>AGXGLContext</string>
+        <string>AppleParavirtDeviceUserClient</string>
+        <string>IOAccelerator</string>
+        <string>IOAccelContext</string>
+        <string>IOAccelContext2</string>
+        <string>IOAccelDevice</string>
+        <string>IOAccelDevice2</string>
+        <string>IOAccelSharedUserClient</string>
+        <string>IOAccelSharedUserClient2</string>
+        <string>IOAccelSubmitter2</string>
+        <string>IOGPUDeviceUserClient</string>
+        <string>IOSurfaceRootUserClient</string>
+        <string>IOSurfaceAcceleratorClient</string>
+        <string>IOSurfaceAcceleratorParavirtClient</string>
+        <string>IOMobileFramebufferUserClient</string>
+        <string>AppleJPEGDriverUserClient</string>
+        <string>H11ANEInDirectPathClient</string>
+        <string>AppleVirtIONeuralEngineDeviceUserClient</string>
+        <string>IOHIDLibUserClient</string>
+        <string>IOHIDEventServiceFastPathUserClient</string>
+    </array>
+</dict>
+</plist>

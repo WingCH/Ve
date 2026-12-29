@@ -1,0 +1,10 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ arm64e-ios ]
+install-name: '@loader_path/.jbroot/usr/lib/libsubstrate.dylib'
+current-version: 0
+compatibility-version: 0
+exports:
+  - targets: [ arm64e-ios ]
+    symbols: [ _MSHookMessageEx ]
+...

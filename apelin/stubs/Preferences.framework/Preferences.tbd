@@ -1,0 +1,12 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ arm64-ios, arm64e-ios ]
+install-name: '/System/Library/PrivateFrameworks/Preferences.framework/Preferences'
+current-version: 1
+compatibility-version: 1
+exports:
+  - targets: [ arm64-ios, arm64e-ios ]
+    objc-classes: [ PSViewController, PSListController, PSEditableListController, PSSpecifier, PSTableCell ]
+    objc-ivars: [ PSListController._specifiers ]
+    symbols: [ _PSDeletionActionKey ]
+...
