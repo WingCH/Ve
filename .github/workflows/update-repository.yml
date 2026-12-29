@@ -12,6 +12,8 @@ on:
       - "CydiaIcon.png"
       - "index.html"
       - "sileo-featured.json"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -23,10 +25,14 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
 
       - name: Install repository tools
         run: |
@@ -39,6 +45,8 @@ jobs:
 
       - name: Build repository
         env:
+          SYNC_VE_RELEASE: '1'
+          GH_TOKEN: ${{ github.token }}
           REPOSITORY_NAME: ${{ github.event.repository.name }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
           SOURCE_URL: ${{ steps.pages.outputs.base_url }}

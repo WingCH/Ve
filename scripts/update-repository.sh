@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Indexes debs/ into Packages, Packages.xz and Release and writes the site
-# GitHub Pages serves to _site/. Run by the workflow on every push to
-# main; on Debian or Ubuntu it runs the same by hand.
+# Index local packages and, in Pages CI, the latest stable VE release.
+# Publish only the validated staging directory. Never commit release binaries.
 set -euo pipefail
 
 repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -30,6 +29,52 @@ if ((${#packages[@]} > 0)); then
   apt-ftparchive packages debs > "$work_dir/Packages"
 else
   : > "$work_dir/Packages"
+fi
+
+# Use only the two immutable-by-version filenames from the stable release.
+# Stage on the runner, not in the checked-out debs/ or the git history.
+if [[ ${SYNC_VE_RELEASE:-0} == 1 ]]; then
+  : "${GITHUB_REPOSITORY:?}"
+  tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
+  if [[ ! $tag =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+    echo "::error::Expected a stable vX.Y.Z release" >&2
+    exit 1
+  fi
+  version=${BASH_REMATCH[1]}
+  package=codes.wingchan.ve-enhanced
+  echo "Indexing $package $tag from $GITHUB_REPOSITORY"
+  (
+    cd "${site_dir:?}"
+    mkdir releases
+    files=()
+    for arch in iphoneos-arm64 iphoneos-arm64e; do
+      files+=("${package}_${version}_${arch}.deb")
+    done
+    gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir releases \
+      --pattern SHA256SUMS --pattern "${files[0]}" --pattern "${files[1]}"
+    for file in "${files[@]}"; do
+      arch=${file##*_}; arch=${arch%.deb}
+      if ! (cd releases && sha256sum "$file") | grep -Fxqf - releases/SHA256SUMS; then
+        echo "::error::Missing or incorrect SHA256 for $file" >&2
+        exit 1
+      fi
+      if [[ $(dpkg-deb -f "releases/$file" Package) != "$package" ||
+            $(dpkg-deb -f "releases/$file" Version) != "$version" ||
+            $(dpkg-deb -f "releases/$file" Architecture) != "$arch" ]]; then
+        echo "::error::Invalid package metadata for $file" >&2
+        exit 1
+      fi
+      echo "Verified $file"
+    done
+    apt-ftparchive packages releases > "${work_dir:?}/release-packages"
+    for file in "${files[@]}"; do
+      grep -Fxq "Filename: releases/$file" "$work_dir/release-packages" || {
+        echo "::error::Package index omitted $file" >&2
+        exit 1
+      }
+    done
+    cat "$work_dir/release-packages" >> "${work_dir:?}/Packages"
+  )
 fi
 
 # A package with no Section is filed under nothing; refuse it here.
@@ -93,4 +138,4 @@ touch "$site_dir/.nojekyll"
 # Never on an empty path: an empty root would make this /_site.
 rm -rf -- "${repository_root:?}/_site"
 mv "$site_dir" "${repository_root:?}/_site"
-echo "Built the APT repository in _site/ (${#packages[@]} packages)"
+echo "Built the APT repository in _site/ ($(awk '/^Package: / {n++} END {print n+0}' _site/Packages) packages)"
