@@ -38,6 +38,7 @@
 @property(nonatomic, assign)BOOL ignoresQuietMode;
 @property(nonatomic, assign)BOOL turnsOnDisplay;
 @property(nonatomic, assign)BOOL playSound;
+@property(nonatomic, readonly)id sound;
 @property(nonatomic, assign)BOOL hasPrivateContent;
 
 // Summary and content

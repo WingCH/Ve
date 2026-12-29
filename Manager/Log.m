@@ -91,7 +91,13 @@
         [self setClearable:[bulletin clearable]];
         [self setIgnoresQuietMode:[bulletin ignoresQuietMode]];
         [self setTurnsOnDisplay:[bulletin turnsOnDisplay]];
-        [self setPlaySound:[bulletin playSound]];
+        // Not all BulletinBoard versions expose the legacy boolean. When absent,
+        // record whether a sound was requested, not whether iOS played it.
+        if ([bulletin respondsToSelector:@selector(playSound)]) {
+            self.playSound = bulletin.playSound;
+        } else {
+            self.playSound = [bulletin respondsToSelector:@selector(sound)] && bulletin.sound != nil;
+        }
         [self setHasPrivateContent:[bulletin hasPrivateContent]];
         
         // Summary and content

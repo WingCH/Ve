@@ -15,6 +15,10 @@ compile() {
     clang -arch arm64 -Wall -Wextra -Wno-unused-variable "$@" -framework Foundation -o "${out:?}"
     ldid -Sapelin/Tool.entitlements "$out"
 }
+# Exercise the device's real BBBulletin getters without publishing to SpringBoard.
+compile bulletin -fobjc-arc -Iapelin/include -Fapelin/stubs -framework UIKit \
+    apelin/BulletinTest.m Manager/Log.m Utils/DateUtil.m
+"$work/bulletin"
 # The original replay fixture uses manual retain/release, unlike the ARC products.
 compile replay -Wno-objc-property-no-attribute tests/notification-replay-test.m
 "$work/replay" --record "$work/history.json"
