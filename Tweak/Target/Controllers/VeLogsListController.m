@@ -18,6 +18,8 @@
 
 @interface VeLogsListController ()
 @property(nonatomic, strong) dispatch_queue_t logLoadQueue;
+@property(nonatomic) BOOL refreshScheduled;
+@property(nonatomic) BOOL forceDiskRead;
 @property(nonatomic, strong) UIActivityIndicatorView *loadingIndicator;
 @property(nonatomic, strong) NSArray *loadedSpecifiers;
 @property(nonatomic) BOOL loadingLogs;
@@ -46,11 +48,16 @@
     [[self pullToRefreshControl] setTintColor:[UIColor labelColor]];
     [[self table] setRefreshControl:[self pullToRefreshControl]];
 
-    self.logLoadQueue = dispatch_queue_create("codes.wingchan.ve.logs.load", DISPATCH_QUEUE_SERIAL);
+    static dispatch_queue_t queue;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        queue = dispatch_queue_create("codes.wingchan.ve.logs.load",
+            dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
+    });
+    self.logLoadQueue = queue;
     self.loadingIndicator = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
     self.loadingIndicator.hidesWhenStopped = YES;
     self.table.backgroundView = self.loadingIndicator;
-    [self.loadingIndicator startAnimating];
 }
 
 /**
@@ -72,25 +79,26 @@
 
     [self setItem:[[UIBarButtonItem alloc] initWithCustomView:[self filterButton]]];
     [[self navigationItem] setRightBarButtonItem:[self item]];
+    // Prepare rows during the navigation transition, not after it completes.
+    [self reloadSpecifiers];
 }
 
 /**
  * Creates the remove button's menu.
  */
 - (void)createFilterButtonMenu {
+    __weak typeof(self) weakSelf = self;
     UIAction* applicationSortingAction = [UIAction actionWithTitle:kPreferenceKeySortingApplication image:nil identifier:nil handler:^(__kindof UIAction* _Nonnull action) {
         pfSorting = kPreferenceKeySortingApplication;
         [preferences setObject:pfSorting forKey:kPreferenceKeySorting];
-        [self createFilterButtonMenu];
-        // Recreate the menu to set the correct state.
-        [self reloadSpecifiers];
+        [weakSelf createFilterButtonMenu];
+        [weakSelf reloadSpecifiers];
     }];
     UIAction* dateSortingAction = [UIAction actionWithTitle:kPreferenceKeySortingDate image:nil identifier:nil handler:^(__kindof UIAction* _Nonnull action) {
         pfSorting = kPreferenceKeySortingDate;
         [preferences setObject:pfSorting forKey:kPreferenceKeySorting];
-        [self createFilterButtonMenu];
-        // Recreate the menu to set the correct state.
-        [self reloadSpecifiers];
+        [weakSelf createFilterButtonMenu];
+        [weakSelf reloadSpecifiers];
     }];
 
     if ([pfSorting isEqualToString:kPreferenceKeySortingApplication]) {
@@ -122,6 +130,7 @@
  * Reloads the specifiers via pull to refresh.
  */
 - (void)handlePullToRefresh {
+    self.forceDiskRead = YES;
     [self reloadSpecifiers];
 }
 
@@ -152,14 +161,18 @@
  * @return The specifiers.
  */
 - (NSArray *)specifiers {
-    if (self.loadedSpecifiers) _specifiers = [self.loadedSpecifiers mutableCopy];
-    if (!_specifiers) _specifiers = [NSMutableArray arrayWithObject:[PSSpecifier groupSpecifierWithName:@"Loading Notifications..."]];
+    if (!_specifiers) _specifiers = [self.loadedSpecifiers mutableCopy] ?: [NSMutableArray array];
     return _specifiers;
 }
 
-- (void)viewDidAppear:(BOOL)animated {
-    [super viewDidAppear:animated];
-    [self reloadSpecifiers];
+- (void)veLogsChanged:(NSNotification *)notification {
+    // One notification can produce several rapid AI, trace and forwarding updates.
+    if (!self.isViewLoaded || !self.view.window || self.refreshScheduled) return;
+    self.refreshScheduled = YES;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 200 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        self.refreshScheduled = NO;
+        if (self.view.window) [self reloadSpecifiers];
+    });
 }
 
 - (void)reloadSpecifiers {
@@ -174,8 +187,15 @@
     NSString *sorting = [pfSorting copy];
     NSString *search = [self.searchController.searchBar.text copy];
     if (search.length) sorting = kPreferenceKeySortingSearch;
-    if (_specifiers.count <= 1) [self.loadingIndicator startAnimating];
+    BOOL forceRead = self.forceDiskRead;
+    self.forceDiskRead = NO;
+    if (!self.loadedSpecifiers) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+            if (self.loadingLogs && !self.loadedSpecifiers) [self.loadingIndicator startAnimating];
+        });
+    }
     dispatch_async(self.logLoadQueue, ^{
+        if (forceRead) [AbstractSorter clearListCache];
         id sorter = nil;
         if ([sorting isEqualToString:kPreferenceKeySortingApplication]) sorter = [[ApplicationSorter alloc] initWithObject:nil];
         else if ([sorting isEqualToString:kPreferenceKeySortingSearch]) sorter = [[SearchSorter alloc] initWithObject:search];
@@ -191,8 +211,8 @@
                     [specifier setTarget:self];
                     [specifier setProperty:NSStringFromSelector(@selector(removedSpecifier:)) forKey:PSDeletionActionKey];
                 }
-                self.loadedSpecifiers = loaded;
-                self->_specifiers = [loaded mutableCopy];
+                self.loadedSpecifiers = loaded ?: @[[PSSpecifier groupSpecifierWithName:@"Unable to load notifications. Pull to retry."]];
+                self->_specifiers = [self.loadedSpecifiers mutableCopy];
                 [super reloadSpecifiers];
                 [self.loadingIndicator stopAnimating];
                 [self.pullToRefreshControl endRefreshing];

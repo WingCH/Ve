@@ -16,5 +16,7 @@
 @interface AbstractSorter : NSObject
 @property(nonatomic)id object;
 - (instancetype)initWithObject:(id)object;
++ (void)clearListCache;
+- (NSArray<Log *> *)listRows;
 - (PSSpecifier *)createSpecifierForLog:(Log *)log;
 @end

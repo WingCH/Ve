@@ -15,17 +15,13 @@
  */
 - (NSArray *)getSpecifiers {
     NSMutableArray* specifiers = [[NSMutableArray alloc] init];
-    NSMutableDictionary* json = [[LogManager sharedInstance] getJson];
-    NSMutableArray* logs = [[LogManager sharedInstance] getLogsFromJson:json];
-
+    NSArray<Log *> *logs = [self listRows];
+    if (!logs) return nil;
+    NSString *term = [self.object lowercaseString];
     [specifiers addObject:[PSSpecifier groupSpecifierWithName:@"Search Results"]];
 
-    for (NSDictionary* dictionary in logs) {
-        Log* log = [Log logFromDictionary:dictionary];
-
-        if ([[[log title] lowercaseString] containsString:[[self object] lowercaseString]] ||
-            [[[log content] lowercaseString] containsString:[[self object] lowercaseString]]
-        ) {
+    for (Log *log in logs) {
+        if ([log.title.lowercaseString containsString:term] || [log.content.lowercaseString containsString:term]) {
             [specifiers addObject:[self createSpecifierForLog:log]];
         }
     }
