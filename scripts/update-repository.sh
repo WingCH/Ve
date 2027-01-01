@@ -73,7 +73,21 @@ if [[ ${SYNC_VE_RELEASE:-0} == 1 ]]; then
         exit 1
       }
     done
-    cat "$work_dir/release-packages" >> "${work_dir:?}/Packages"
+    # Enrich the index only; never alter the signed release assets.
+    depiction="https://wingch.github.io/Ve/depictions/$package/"
+    awk -v base="$depiction" '
+      /^(Depiction|SileoDepiction|Icon):/ { next }
+      /^Package: / {
+        print
+        print "Depiction: " base
+        print "SileoDepiction: " base "depiction.json"
+        print "Icon: " base "icon.png"
+        count++
+        next
+      }
+      {print}
+      END {if (count != 2) exit 1}
+    ' "$work_dir/release-packages" >> "${work_dir:?}/Packages"
   )
 fi
 
@@ -119,17 +133,23 @@ for file in index.html CydiaIcon.png sileo-featured.json; do
     cp "$file" "$site_dir/"
   fi
 done
-# The home page's QR code: Irisin's add-source link for the address
-# Pages serves, which the Camera opens in Irisin. Left out without
-# qrencode or an address, and the page shows the card without it.
-source_url="${SOURCE_URL:-}"
-if [[ -n "$source_url" ]] && command -v qrencode >/dev/null 2>&1; then
-  [[ "$source_url" == */ ]] || source_url="$source_url/"
-  qrencode -t SVG --svg-path -m 0 --foreground=1F232B -o "$site_dir/qr.svg" \
-    "irisin://repository/add?url=$source_url"
-fi
+# The project path is case sensitive. A standard HTTPS QR works with any manager.
 if [[ -d depictions ]]; then
-  cp -R depictions "$site_dir/depictions"
+  cp -R depictions "${site_dir:?}/depictions"
+fi
+if [[ ${SYNC_VE_RELEASE:-0} == 1 ]]; then
+  page="${site_dir:?}/depictions/${package:?}"
+  cp Preferences/Resources/Icon@2x.png "${page:?}/icon.png"
+  qrencode -t SVG --svg-path -m 4 --foreground=201838 -o "${site_dir:?}/qr.svg" \
+    'https://wingch.github.io/Ve/'
+  sed "s/@VERSION@/${version:?}/g" index.html > "${site_dir:?}/index.html"
+  sed 's/<body>/<body class="details">/' "$site_dir/index.html" > "${page:?}/index.html"
+  jq -e '.class == "DepictionTabView" and (.tabs | length >= 2) and
+         all(.tabs[]; .tabname and .class == "DepictionStackView" and (.views | length > 0))' \
+         "$page/depiction.json" >/dev/null
+  for f in index.html qr.svg "depictions/$package/icon.png" "depictions/$package/index.html"; do
+    test -s "$site_dir/$f"
+  done
 fi
 cp "$work_dir/Packages" "$work_dir/Packages.xz" "$work_dir/Release" "$site_dir/"
 # Pages runs no Jekyll over the site.

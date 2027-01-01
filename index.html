@@ -2,54 +2,105 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WingCH/Ve</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="VE Enhanced by WingCH. Search your notification history and forward alerts with Bark. Add the iOS repository in Sileo, Zebra or Irisin.">
+<title>VE Enhanced · WingCH Repo</title>
+<link rel="icon" href="/Ve/depictions/codes.wingchan.ve-enhanced/icon.png">
+<script>
+const root = document.documentElement;
+const language = new URLSearchParams(location.search).get('lang') || navigator.language;
+root.lang = /^(zh|yue)/i.test(language) ? 'zh-Hant' : 'en';
+</script>
 <style>
-:root { color-scheme: light; --ink: #1f232b; --page: #f2f2f7; }
-* { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0; padding: 24px; background: var(--page); color: var(--ink);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-  font: 17px/22px ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-}
-.card {
-  position: relative; width: min(400px, 100%); padding: 65px 32px 36px;
-  background: #fff; border-radius: 24px; text-align: center;
-}
-.card::before {
-  content: ""; position: absolute; top: 20px; left: 50%; width: 60px; height: 11px;
-  margin-left: -30px; border-radius: 5.5px; background: var(--page);
-}
-.card img.icon { display: block; width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 15px; }
-.card p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card .title { font-weight: 700; margin-bottom: 3px; }
-.card .dim { opacity: 0.5; }
-.card img.qr { display: block; width: 248px; max-width: 100%; margin: 18px auto 30px; }
-a.open { color: #007aff; text-decoration: underline; }
+:root{color-scheme:light dark;--bg:#f4f4fa;--panel:#fff;--ink:#1a192a;--muted:#626178;--line:#e6e5ef;--wash:#f1f0fa;--accent:#5942c9;--pill:#e8e6ff}
+@media(prefers-color-scheme:dark){:root{--bg:#101018;--panel:#1c1c29;--ink:#f8f7ff;--muted:#bab9ce;--line:#343345;--wash:#282839;--accent:#bdb0ff;--pill:#353253}}
+*{box-sizing:border-box}html[lang=en] [lang=zh-Hant],html[lang=zh-Hant] [lang=en]{display:none}
+body{margin:auto;max-width:984px;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:0 18px 26px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}a,button{color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;touch-action:manipulation}button{border:none;background:none;padding:0}a:focus-visible,button:focus-visible{outline:3px solid #9674ff;outline-offset:3px}
+nav,footer,.row,.links a,.copy,.phone{display:flex;align-items:center;gap:10px}nav,footer{justify-content:space-between;font-size:14px;min-height:72px}nav strong{font-size:17px;letter-spacing:-.4px}nav img{border-radius:10px}nav button{border:1px solid var(--line);padding:7px 14px;border-radius:20px;background:var(--panel)}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:36px;border-radius:26px;color:white;background:radial-gradient(ellipse at 82% 58%,#7655cc 0,transparent 50%),linear-gradient(116deg,#171433 10%,#3d2e80 80%,#5540a1)}
+.art{position:absolute;width:48%;height:100%;top:0;right:0;z-index:-1}.eyebrow{display:flex;align-items:center;gap:8px;font:600 12px ui-monospace,monospace;letter-spacing:1px;color:#e1d9ff}.dot{height:7px;width:7px;background:#77edcd;border-radius:50%;box-shadow:0 0 0 4px #77edcd20}
+h1{font-size:clamp(32px,5.2vw,54px);line-height:1.1;margin:17px 0 12px;letter-spacing:-.045em}.hero p{color:#f0edff;max-width:54%;line-height:1.55}.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}.tags span{padding:4px 10px;border:1px solid #ffffff30;background:#17133345;font-size:12px;font-weight:600;border-radius:9px}
+main{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}section{background:var(--panel);border:1px solid var(--line);border-radius:23px;padding:25px;box-shadow:0 4px 22px #16104a04}h2{font-size:21px;letter-spacing:-.6px}section p,footer{color:var(--muted);font-size:14px}h3{font-size:16px;margin:17px 0 3px}.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.links a{background:var(--wash);border-radius:14px;justify-content:center;height:50px;font-size:15px;gap:7px}.links a.primary{grid-column:1/-1;background:#6145dc;color:white;font-size:17px;height:55px}.links a:active,button:active{opacity:.72}.links svg,.copy svg{width:21px;height:21px;flex:none}.copy{border:1px solid var(--line);border-radius:12px;justify-content:space-between;padding-left:12px;gap:4px}.copy code{font:13px ui-monospace,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}.copy button{color:var(--accent);display:flex;align-items:center;gap:5px;padding:12px;font-size:14px;white-space:nowrap}.hint{font-size:13px;margin:8px 0 0}.phone{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);gap:16px}.phone img{width:100px;height:100px;background:white;border-radius:9px}.phone strong{font-size:15px}.notes{margin-top:18px;border-top:1px solid var(--line);padding-top:17px}.notes h3{font:600 13px ui-monospace,monospace;color:var(--accent);margin:14px 0 6px}.privacy{background:var(--wash);padding:12px 14px;margin-top:17px;border-radius:13px;font-size:13px}.details .install{display:none}.details main{grid-template-columns:1fr}.details .info{max-width:none}footer a{color:var(--accent);padding:10px 0}
+@media(max-width:740px){body{max-width:570px;padding:0 15px 12px}nav{min-height:65px}.hero{padding:24px 20px}.art{width:44%;right:-6%;height:140px;top:0}h1{font-size:clamp(25px,7.25vw,37px);margin:14px 0 10px}.hero p{max-width:72%;font-size:14px}.tags{margin-top:16px;gap:5px}.tags span{font-size:11px;padding:4px 8px}main{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}section{padding:20px 17px}.phone img{width:92px;height:92px}.copy code{font-size:12px}.copy button{padding:11px 9px}footer{font-size:13px}}
+@media(max-width:365px){.art{right:-9%;width:41%}.hero p{max-width:78%}.copy button span{display:none}.hero{padding:21px 16px}.tags span{padding:3px 6px}}
 </style>
 </head>
 <body>
-<main class="card">
-<img class="icon" src="CydiaIcon.png" alt="">
-<p class="title" id="title"></p>
-<p class="dim" id="address"></p>
-<img class="qr" id="qr" src="qr.svg" alt="">
-<p class="dim">Scan with Camera to add in Irisin</p>
-<p class="dim" id="owner"></p>
+<nav><a class="row" href="/Ve/"><img src="/Ve/CydiaIcon.png" width="32" height="32" alt=""><strong>WingCH Repo</strong></a><button id="language"><span lang="en">繁中</span><span lang="zh-Hant">English</span></button></nav>
+<header class="hero">
+<svg class="art" viewBox="0 0 390 260" aria-hidden="true">
+ <defs>
+  <linearGradient id="card" x2=".4" y2="1"><stop stop-color="#faf5ff"/><stop offset="1" stop-color="#ab95fa"/></linearGradient>
+  <linearGradient id="flap" x2=".8" y2="1"><stop stop-color="#ba9eff"/><stop offset="1" stop-color="#6742dc"/></linearGradient>
+  <path id="star" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12"/>
+ </defs>
+ <g fill="none" stroke="#ddd1ff" stroke-opacity=".24" transform="rotate(-22 206 130)"><ellipse cx="206" cy="130" rx="201" ry="79"/><ellipse cx="206" cy="130" rx="252" ry="111"/></g>
+ <g fill="#eadeff"><use href="#star" x="81" y="85"/><use href="#star" x="313" y="181"/><circle cx="134" cy="209" r="3"/><circle cx="329" cy="60" r="4"/><circle cx="65" cy="158" r="2"/><circle cx="175" cy="30" r="2"/></g>
+ <g transform="rotate(-10 200 130)">
+  <rect x="128" y="68" width="155" height="143" rx="37" fill="#251653" opacity=".38"/>
+  <rect x="123" y="49" width="154" height="153" rx="36" fill="url(#flap)" stroke="#d9ceff" stroke-width="2"/>
+  <path d="M144 111L200 70L256 111V166Q256 175 247 175H153Q144 175 144 166Z" fill="#734ed7"/>
+  <rect x="154" y="90" width="92" height="75" rx="9" fill="#f9f6ff"/>
+  <path d="M200 137C164 117 189 96 200 111C211 96 236 117 200 137" fill="#9267ed"/>
+  <path d="M144 111L200 148L256 111V166Q256 175 247 175H153Q144 175 144 166Z" fill="url(#card)"/>
+  <path d="M146 171L194 137Q200 133 206 137L254 171Q252 175 247 175H153Q148 175 146 171" fill="#e6ddff"/>
+  <circle cx="267" cy="60" r="25" fill="#7ef4d2" stroke="#483594" stroke-width="5"/>
+  <path d="M256 60L264 68L278 52" stroke="#173e4b" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+</svg>
+<div class="eyebrow"><i class="dot"></i>VE · v@VERSION@</div>
+<h1>VE Enhanced</h1>
+<p lang="zh-Hant">找回已清除的通知，將重要訊息轉發到另一部裝置。</p><p lang="en">Find dismissed notifications and forward important ones to another device.</p>
+<div class="tags"><span>iOS 14+</span><span>Rootless</span><span>RootHide</span></div>
+</header>
+<main>
+<section class="install">
+<h2 lang="zh-Hant">加入軟件源</h2><h2 lang="en">Add this source</h2>
+<div class="links">
+<a class="primary" href="sileo://source/https://wingch.github.io/Ve/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12h10M12 7v10"/></svg><span lang="zh-Hant">加入 Sileo</span><span lang="en">Add to Sileo</span></a>
+<a href="zbra://sources/add/https://wingch.github.io/Ve/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 20L9 4H5L0 14V20ZM5 20L13 4H17L9 20ZM13 20L21 4H24V6L17 20Z"/></svg>Zebra</a>
+<a href="irisin://repository/add?url=https%3A%2F%2Fwingch.github.io%2FVe%2F"><img src="/Ve/CydiaIcon.png" width="23" height="23" alt="">Irisin</a>
+</div>
+<div class="copy"><code id="address">https://wingch.github.io/Ve/</code><button id="copy" aria-label="Copy URL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16q-2 0-2-3V6q0-3 3-3h7q3 0 3 2"/></svg><span lang="zh-Hant">複製</span><span lang="en">Copy</span></button></div>
+<p class="hint" id="status" role="status"><span lang="zh-Hant">手動加源時，請保留「Ve」的大楷 V。</span><span lang="en">Keep the capital V in /Ve/ when adding manually.</span></p>
+<div class="phone"><img src="/Ve/qr.svg" alt="QR" width="100" height="100"><div><strong lang="zh-Hant">在另一部裝置開啟</strong><strong lang="en">Open on another device</strong><p lang="zh-Hant">用相機掃描，再選擇套件管理器。</p><p lang="en">Scan with Camera, then choose a package manager.</p></div></div>
+</section>
+<section class="info">
+<h2 lang="zh-Hant">插件介紹</h2><h2 lang="en">About the tweak</h2>
+<h3 lang="zh-Hant">搜尋通知紀錄</h3><h3 lang="en">Search your history</h3>
+<p lang="zh-Hant">在「設定 → 通知 → Notification Logs」按日期、App 或關鍵字找回通知。</p><p lang="en">In Settings → Notifications → Notification Logs, find alerts by date, app or keyword.</p>
+<h3 lang="zh-Hant">Bark 轉發與 AI 過濾</h3><h3 lang="en">Bark forwarding &amp; AI filters</h3>
+<p lang="zh-Hant">用 Bark 將通知轉發至另一部手機。先觀察 AI 的判斷，再決定是否啟用過濾，亦可手動修正。</p><p lang="en">Send alerts to another phone with Bark. Review AI decisions before enabling filtering, and correct mistakes manually.</p>
+<p class="privacy" lang="zh-Hant">啟用 AI 或 Bark 會傳送資料至相關服務。原始紀錄可能包含通知內容及 API 密鑰，請勿公開分享。</p><p class="privacy" lang="en">AI and Bark send data to their services when enabled. Keep raw logs private: they may contain messages and API keys.</p>
+<div class="notes"><h2 lang="zh-Hant">更新記錄</h2><h2 lang="en">Changelog</h2>
+<h3>2.3.5</h3><p lang="zh-Hant">加快列表載入、分組及搜尋，改善通知聲音資料相容性。</p><p lang="en">Faster lists, grouping and search. Better support for missing sound metadata.</p>
+<h3>2.3.4</h3><p lang="zh-Hant">保留完整 API 紀錄，改善 AI 使用人工修正例子的方式。</p><p lang="en">Full API traces and improved use of manual corrections in AI decisions.</p></div>
+</section>
 </main>
-<a class="open" id="open">Open in Irisin…</a>
+<footer><a href="https://github.com/WingCH/Ve">GitHub ↗</a><a href="https://github.com/WingCH/Ve/releases/latest">Release v@VERSION@ ↗</a></footer>
 <script>
-const repository = "WingCH/Ve";
-const source = new URL(".", location.href).href;
-const [owner, name] = repository.split("/");
-document.getElementById("title").textContent = name || repository;
-document.getElementById("address").textContent = source.replace(/^https?:[/][/]/, "").replace(/[/]+$/, "");
-document.getElementById("owner").textContent = "@" + owner;
-document.getElementById("open").href = "irisin://repository/add?url=" + encodeURIComponent(source);
-for (const image of document.querySelectorAll("img")) {
-  image.addEventListener("error", () => { image.style.display = "none"; });
-}
+const byId = id => document.getElementById(id);
+byId('language').onclick = () => {root.lang = root.lang === 'en' ? 'zh-Hant' : 'en'};
+const statusLine = byId('status');
+const hint = statusLine.cloneNode(true);
+let timer;
+byId('copy').onclick = async () => {
+  const address = byId('address');
+  const zh = root.lang !== 'en';
+  try {
+    await navigator.clipboard.writeText(address.textContent);
+    statusLine.textContent = zh ? '已複製軟件源網址。' : 'Source URL copied.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(address);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    statusLine.textContent = zh ? '請長按網址並選擇「複製」。' : 'Touch and hold the URL to copy it.';
+  }
+  clearTimeout(timer);
+  timer = setTimeout(() => statusLine.replaceChildren(...hint.cloneNode(true).childNodes), 3000);
+};
 </script>
 </body>
 </html>

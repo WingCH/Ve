@@ -1,0 +1,33 @@
+{
+  "class": "DepictionTabView",
+  "minVersion": "0.4",
+  "tintColor": "#8362E5",
+  "tabs": [
+    {
+      "tabname": "介紹 · Details",
+      "class": "DepictionStackView",
+      "views": [
+        {"class":"DepictionHeaderView", "title":"VE Enhanced"},
+        {"class":"DepictionMarkdownView", "useSpacing":true, "markdown":"錯過或清走了通知？在「設定 → 通知 → Notification Logs」按日期、App 或關鍵字找回紀錄。\n\nSearch notification history by date, app or keyword in **Settings → Notifications → Notification Logs**."},
+        {"class":"DepictionSubheaderView", "title":"Bark + AI"},
+        {"class":"DepictionMarkdownView", "useSpacing":true, "markdown":"用 Bark 將通知轉發至另一部裝置。可先觀察 AI 判斷，再啟用過濾，亦可手動修正。\n\nForward alerts to another device with Bark. Review AI decisions before enabling filtering, and correct mistakes manually."},
+        {"class":"DepictionSeparatorView"},
+        {"class":"DepictionTableTextView", "title":"iOS / iPadOS", "text":"14+"},
+        {"class":"DepictionTableTextView", "title":"Rootless", "text":"iphoneos-arm64"},
+        {"class":"DepictionTableTextView", "title":"RootHide", "text":"iphoneos-arm64e"},
+        {"class":"DepictionSubheaderView", "title":"私隱 · Privacy"},
+        {"class":"DepictionMarkdownView", "useSpacing":true, "markdown":"啟用 AI 或 Bark 會向相關服務傳送資料。原始紀錄可能包含通知內容及 API 密鑰，請勿公開分享。\n\nAI and Bark send data to their respective services when enabled. Keep raw logs private: they may contain messages and API keys."}
+      ]
+    },
+    {
+      "tabname": "更新 · Changes",
+      "class": "DepictionStackView",
+      "views": [
+        {"class":"DepictionSubheaderView", "title":"2.3.5"},
+        {"class":"DepictionMarkdownView", "useSpacing":true, "markdown":"加快通知列表載入、分組和搜尋，改善通知聲音資料相容性。\n\nFaster lists, grouping and search. Handles notifications without legacy sound metadata."},
+        {"class":"DepictionSubheaderView", "title":"2.3.4"},
+        {"class":"DepictionMarkdownView", "useSpacing":true, "markdown":"加入完整 API 紀錄，改善 AI 使用人工修正例子嘅方式。\n\nFull API traces and improved use of manual corrections in AI decisions."}
+      ]
+    }
+  ]
+}
